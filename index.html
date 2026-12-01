@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sổ thu chi</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#14342b">
+<style>
+:root{--bg:#eef2f0;--sf:#fff;--ink:#14231f;--mute:#66756f;--ln:#d9e2de;--in:#0b8a62;--out:#c9372c;--hd:#14342b}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1715;--sf:#18231f;--ink:#e6efeb;--mute:#8da09a;--ln:#2a3a35;--in:#3ecf9b;--out:#ff7a6e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+header{position:sticky;top:0;z-index:5;background:var(--hd);color:#fff;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px}
+header select{flex:1;min-width:0}button,select,input{font:inherit;color:inherit}
+header select,header button{background:#ffffff1f;color:#fff;border:0;border-radius:8px;padding:8px 10px}header option{color:#000}
+main{max-width:720px;margin:0 auto;padding:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px}.card small{color:var(--mute);display:block}.card b{font-size:16px}
+.in{color:var(--in)}.out{color:var(--out)}
+.row{display:grid;grid-template-columns:46px 82px 1fr 38px;gap:6px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:8px;margin-bottom:6px}
+.row .d{color:var(--mute);font-size:13px}.row .a{font-weight:600;text-align:right}
+.row input,.row select{width:100%;background:transparent;border:1px solid var(--ln);border-radius:6px;padding:6px;min-width:0}
+.row .w{grid-column:3/5}.row .x{background:none;border:0;color:var(--mute);font-size:18px}
+.row .s{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.bar>*{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:8px;min-width:0}
+.split{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:12px}.split div{display:flex;justify-content:space-between;padding:3px 0}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);width:56px;height:56px;border-radius:50%;border:0;background:var(--hd);color:#fff;font-size:28px;box-shadow:0 4px 14px #0004}
+#drawer{position:fixed;inset:0;z-index:9;display:none;background:#0006}#drawer.on{display:block}
+#drawer nav{margin-left:auto;width:78%;max-width:300px;height:100%;background:var(--sf);padding:calc(env(safe-area-inset-top) + 16px) 8px}
+#drawer button{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 12px;border-radius:8px;font-size:16px}#drawer button.on{background:var(--bg);font-weight:600}
+dialog{border:0;border-radius:14px;padding:16px;width:min(92vw,380px);background:var(--sf);color:var(--ink)}dialog::backdrop{background:#0006}
+dialog label{display:block;margin:8px 0 2px;color:var(--mute);font-size:13px}dialog input,dialog select{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:transparent}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button{padding:10px;border:1px solid var(--ln);border-radius:8px;background:none}
+.seg button.on.o{background:var(--out);color:#fff}.seg button.on.i{background:var(--in);color:#fff}
+.go{width:100%;margin-top:14px;padding:12px;border:0;border-radius:8px;background:var(--hd);color:#fff}
+#msg{position:fixed;left:12px;right:12px;bottom:84px;text-align:center;color:#fff;background:#222;border-radius:8px;padding:8px;display:none;z-index:20}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+</style>
+</head>
+<body>
+<header>
+  <select id="sheet"></select><button id="newSheet">＋ Đợt</button><button id="menu" aria-label="Menu">☰</button>
+</header>
+<main id="app"></main>
+<button class="fab" id="fab" aria-label="Thêm giao dịch">+</button>
+<div id="drawer"><nav>
+  <button data-v="main">Nhập liệu</button><button data-v="in">Bảng thu</button><button data-v="out">Bảng chi</button><button data-v="detail">Thu chi chi tiết &amp; chia tiền</button>
+  <button id="logout">Đăng xuất</button>
+</nav></div>
+<dialog id="addDlg"><div class="seg"><button class="o on" data-t="-1">Chi</button><button class="i" data-t="1">Thu</button></div>
+  <label>Ngày</label><input id="aDate" type="date">
+  <label>Số tiền (VD 40000 hoặc 40k)</label><input id="aAmt" inputmode="text" autocomplete="off">
+  <label>Nội dung</label><input id="aTxt" maxlength="200" autocomplete="off">
+  <label>Ai</label><select id="aWho"></select>
+  <button class="go" id="aSave">Lưu</button></dialog>
+<dialog id="loginDlg"><label>Nhập mã truy cập</label><input id="tok" type="password" autocomplete="off"><button class="go" id="tokGo">Vào</button></dialog>
+<div id="msg"></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyGGbSK9-ODThpMRkNSvABsVweD7gL5On-K5mE9MFPeI3BBhbFALdbUYAiDFK3K4RPG/exec';
+const AIS = ['Tôi', 'Tiến + Kiên', 'Tiến + Tuấn', 'Chung'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const money = n => (n < 0 ? '-' : '+') + Math.abs(n).toLocaleString('vi-VN');
+const today = () => new Date(new Date() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const S = { sheets: [], cur: '', data: {}, view: 'main' };
+const F = { who: '', q: '', from: '', to: '', all: false };
+let TOK = localStorage.getItem('tok') || '', sign = -1;
+
+function toast(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', 2600); }
+
+async function api(action, p = {}) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOK, action, ...p }) });
+  const j = await r.json();
+  if (!j.ok) { if (j.error === 'Sai mã') { localStorage.removeItem('tok'); TOK = ''; } throw new Error(j.error); }
+  return j.data;
+}
+
+async function boot() {
+  if (!TOK) return login();
+  try {
+    S.sheets = await api('sheets');
+    S.cur = S.cur || S.sheets[S.sheets.length - 1];
+    fillSheets(); await load(S.cur); render();
+  } catch (e) { toast(e.message); if (!TOK) login(); }
+}
+function login() { $('#loginDlg').showModal(); }
+$('#tokGo').onclick = () => { TOK = $('#tok').value.trim(); localStorage.setItem('tok', TOK); $('#tok').value = ''; $('#loginDlg').close(); boot(); };
+$('#logout').onclick = () => { localStorage.removeItem('tok'); location.reload(); };
+
+function fillSheets() { $('#sheet').innerHTML = S.sheets.map(n => `<option ${n === S.cur ? 'selected' : ''}>${esc(n)}</option>`).join(''); }
+async function load(n) { S.data[n] = await api('get', { sheet: n }); }
+async function refresh() {
+  const names = F.all && S.view !== 'main' ? S.sheets : [S.cur];
+  await Promise.all(names.map(load)); render();
+}
+$('#sheet').onchange = async e => { S.cur = e.target.value; await refresh(); };
+$('#newSheet').onclick = async () => {
+  const n = prompt('Tên đợt mới (VD: Thang_12_2026):'); if (!n) return;
+  try { await api('newSheet', { name: n }); S.sheets = await api('sheets'); S.cur = n.trim(); fillSheets(); await refresh(); } catch (e) { toast(e.message); }
+};
+
+$('#menu').onclick = () => $('#drawer').classList.add('on');
+$('#drawer').onclick = e => {
+  const v = e.target.dataset && e.target.dataset.v;
+  if (v) { S.view = v; refresh(); }
+  if (e.target.id !== 'logout') $('#drawer').classList.remove('on');
+};
+
+function rowsView() {
+  const all = S.view !== 'main' && F.all;
+  let rows = (all ? S.sheets : [S.cur]).flatMap(s => (S.data[s] || []).map(r => ({ ...r, sheet: s })));
+  if (S.view !== 'main') {
+    const q = F.q.toLowerCase();
+    rows = rows.filter(r => (!F.who || r.who === F.who) && (!q || r.content.toLowerCase().includes(q)) &&
+      (!F.from || r.date >= F.from) && (!F.to || r.date <= F.to) &&
+      (S.view === 'detail' || (S.view === 'in' ? r.amount > 0 : r.amount < 0)));
+  }
+  return rows.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function render() {
+  const rows = rowsView(), edit = S.view === 'main', sum = f => rows.filter(f).reduce((t, r) => t + r.amount, 0);
+  const i = sum(r => r.amount > 0), o = sum(r => r.amount < 0);
+  let h = `<div class="cards"><div class="card"><small>Tổng thu</small><b class="in">${money(i)}</b></div><div class="card"><small>Tổng chi</small><b class="out">${money(o)}</b></div><div class="card"><small>Còn lại</small><b>${money(i + o)}</b></div></div>`;
+  if (!edit) {
+    h += `<div class="bar"><select id="fWho"><option value="">Tất cả mọi người</option>${AIS.map(a => `<option ${F.who === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+      <select id="fAll"><option value="0">Đợt hiện tại</option><option value="1" ${F.all ? 'selected' : ''}>Tất cả các đợt</option></select>
+      <input id="fQ" placeholder="Tìm nội dung" value="${esc(F.q)}"><span></span>
+      <input id="fFrom" type="date" value="${F.from}"><input id="fTo" type="date" value="${F.to}"></div>`;
+  }
+  if (S.view === 'detail') {
+    const g = w => -rows.filter(r => r.who === w && r.amount < 0).reduce((t, r) => t + r.amount, 0);
+    const tk = g('Tiến + Kiên'), tt = g('Tiến + Tuấn'), c = g('Chung');
+    const p = { 'Tiến': tk / 2 + tt / 2 + c / 3, 'Kiên': tk / 2 + c / 3, 'Tuấn': tt / 2 + c / 3 };
+    h += `<div class="split"><b>Chia tiền (chỉ tính khoản chi nhóm)</b>${Object.entries(p).map(([k, v]) => `<div><span>${k}</span><b>${Math.round(v).toLocaleString('vi-VN')}</b></div>`).join('')}
+      <small style="color:var(--mute)">Tiến = TK/2 + TT/2 + Chung/3 · Kiên = TK/2 + Chung/3 · Tuấn = TT/2 + Chung/3</small></div>`;
+  }
+  h += rows.length ? rows.map(r => `<div class="row" data-id="${r.id}" data-sheet="${esc(r.sheet)}">
+      <span class="d">${r.date.slice(8)}/${r.date.slice(5, 7)}</span><span class="a ${r.amount < 0 ? 'out' : 'in'}">${money(r.amount)}</span>
+      ${edit ? `<input class="c" value="${esc(r.content)}" maxlength="200" placeholder="Nội dung"><button class="x" aria-label="Xóa">✕</button>
+      <select class="w">${AIS.map(a => `<option ${r.who === a ? 'selected' : ''}>${a}</option>`).join('')}</select>`
+      : `<span>${esc(r.content)}</span><span></span><span class="s">${esc(r.who)}${F.all ? ' · ' + esc(r.sheet) : ''}</span>`}</div>`).join('')
+    : '<div class="empty">Chưa có giao dịch. Bấm + để thêm.</div>';
+  $('#app').innerHTML = h;
+  document.querySelectorAll('#drawer [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  $('#fab').style.display = edit ? '' : 'none';
+}
+
+$('#app').addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'fWho') F.who = t.value; else if (t.id === 'fAll') F.all = t.value === '1';
+  else if (t.id === 'fFrom') F.from = t.value; else if (t.id === 'fTo') F.to = t.value;
+  else if (t.id === 'fQ') F.q = t.value;
+  if (t.id && t.id[0] === 'f') return t.id === 'fAll' ? refresh() : render();
+  const row = t.closest('.row'); if (!row) return;
+  const r = S.data[row.dataset.sheet].find(x => x.id === row.dataset.id);
+  r.content = row.querySelector('.c').value; r.who = row.querySelector('.w').value;
+  try { await api('update', { sheet: row.dataset.sheet, id: r.id, date: r.date, amount: r.amount, content: r.content, who: r.who }); toast('Đã lưu'); } catch (er) { toast(er.message); }
+});
+$('#app').addEventListener('input', e => { if (e.target.id === 'fQ') { F.q = e.target.value; const p = e.target.selectionStart; render(); const el = $('#fQ'); el.focus(); el.setSelectionRange(p, p); } });
+$('#app').addEventListener('click', async e => {
+  if (!e.target.classList.contains('x')) return;
+  const row = e.target.closest('.row'); if (!confirm('Xóa giao dịch này?')) return;
+  try { await api('delete', { sheet: row.dataset.sheet, id: row.dataset.id }); await refresh(); } catch (er) { toast(er.message); }
+});
+
+$('#aWho').innerHTML = AIS.map(a => `<option>${a}</option>`).join('');
+$('#fab').onclick = () => { $('#aDate').value = today(); $('#aAmt').value = ''; $('#aTxt').value = ''; $('#addDlg').showModal(); };
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { sign = +b.dataset.t; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#aSave').onclick = async () => {
+  const raw = $('#aAmt').value.trim().toLowerCase().replace(/[.,\s]/g, ''), n = /k$/.test(raw) ? parseFloat(raw) * 1000 : parseFloat(raw);
+  if (!n || n < 0) return toast('Nhập số tiền hợp lệ');
+  try {
+    await api('add', { sheet: S.cur, date: $('#aDate').value, amount: sign * Math.round(n), content: $('#aTxt').value, who: $('#aWho').value });
+    $('#addDlg').close(); await refresh(); toast('Đã thêm');
+  } catch (e) { toast(e.message); }
+};
+
+setInterval(() => { if (!document.hidden && TOK && !document.activeElement.closest('.row,dialog,.bar')) refresh().catch(() => {}); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && TOK) refresh().catch(() => {}); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+boot();
+</script>
+</body>
+</html>
