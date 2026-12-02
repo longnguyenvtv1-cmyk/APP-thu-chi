@@ -84,7 +84,7 @@ const today = () => new Date(new Date() - new Date().getTimezoneOffset() * 6e4).
 const S = { sheets: [], cur: '', data: {}, view: 'main' };
 let TOK = localStorage.getItem('tok') || '', kind = 'chi';
 
-function toast(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', 2600); }
+function toast(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', Math.max(2600, t.length * 70)); }
 
 let nb = 0;
 const busy = d => { nb += d; $('#bar').style.display = nb > 0 ? 'block' : 'none'; };
@@ -93,7 +93,8 @@ async function api(action, p = {}, quiet) {
   if (!quiet) busy(1);
   try {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: TOK, action, ...p }), signal: ctl.signal });
-    const j = await r.json().catch(() => { throw new Error('Máy chủ phản hồi lỗi, đang thử lại'); });
+    const raw = await r.text(); let j;
+    try { j = JSON.parse(raw); } catch (_) { throw new Error('Máy chủ lỗi (' + r.status + '): ' + raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)); }
     if (!j.ok) { if (j.error === 'Sai mã') { localStorage.clear(); TOK = ''; } throw new Error(j.error); }
     return j.data;
   } catch (e) {
