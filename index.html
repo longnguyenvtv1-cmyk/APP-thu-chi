@@ -18,7 +18,7 @@ button,select,input{font:inherit;color:inherit}input,select{font-size:16px}
 header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
 header select{flex:1;min-width:0;background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:10px 12px}
 #newSheet{background:var(--indl);color:var(--ind);border:0;border-radius:var(--r);padding:0 16px;font-weight:600}
-#menu{background:#fff;border:1px solid var(--ln);border-radius:var(--r);width:46px;font-size:20px}
+#menu{background:#fff;border:1px solid var(--ln);border-radius:50%;width:46px;height:46px;flex:none;padding:0;display:flex;align-items:center;justify-content:center}
 main{max-width:720px;margin:0 auto;padding:4px 14px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
 .card{border:1px solid var(--ln);border-radius:var(--r);padding:11px;background:#fff}.card small{display:block;color:var(--mute)}.card b{font-size:17px}
@@ -36,14 +36,15 @@ h2{font-size:16px;margin:0 0 8px}.box{background:#fff;border:1px solid var(--ln)
 #drawer button{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 12px;border-radius:12px;font-size:16px}#drawer button.on{background:var(--indl);color:var(--ind);font-weight:600}
 dialog{border:0;border-radius:20px;padding:18px;width:min(92vw,380px);background:#fff;color:var(--ink)}dialog::backdrop{background:#0f172a66}
 dialog label{display:block;margin:10px 0 3px;color:var(--mute);font-size:13px}dialog input,dialog select{width:100%;padding:11px;border:1px solid var(--ln);border-radius:12px;background:#fff}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{padding:11px;border:1px solid var(--ln);border-radius:12px;background:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seg button{padding:11px;border:1px solid var(--ln);border-radius:12px;background:#fff}
 .seg .on.o{background:var(--out);border-color:var(--out);color:#fff}.seg .on.i{background:var(--in);border-color:var(--in);color:#fff}
 .go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:var(--ind);color:#fff;font-weight:600}
 .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:18px;border:1px solid var(--ln);border-radius:var(--r);background:#fff}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:7px 8px;white-space:nowrap;border-bottom:1px solid var(--bg)}th{text-align:center}
 td.n{text-align:right}td.t{max-width:110px;overflow:hidden;text-overflow:ellipsis}tfoot td{font-weight:700;border-top:2px solid var(--ln)}
 #msg{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 90px);text-align:center;color:#fff;background:#0F172A;border-radius:12px;padding:10px;display:none;z-index:20}
-#bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:30;display:none;background:linear-gradient(90deg,transparent,var(--ind),transparent) no-repeat;background-size:50% 100%;animation:bar 1s linear infinite}
+#bar{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#bar .spin{width:72px;height:72px;margin:0;border:6px solid rgba(255,255,255,.35);border-top-color:#fff}
 @keyframes bar{from{background-position:-50% 0}to{background-position:150% 0}}
 .spin{width:34px;height:34px;margin:70px auto;border:3px solid var(--ln);border-top-color:var(--ind);border-radius:50%;animation:rot .8s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
@@ -51,20 +52,24 @@ td.n{text-align:right}td.t{max-width:110px;overflow:hidden;text-overflow:ellipsi
 .amt{background:none;border:0;padding:0;font-weight:700;text-align:right;text-decoration:underline dotted;text-underline-offset:3px}
 .danger{background:var(--out)}#drawer .del{color:var(--out)}
 .dr{display:flex;gap:8px}.dr input{flex:1;min-width:0}.keep{border:0;border-radius:12px;padding:0 16px;background:var(--ind);color:#fff;font-weight:600;white-space:nowrap}
+h2.c{margin-bottom:18px}.fold{background:none;border:0;padding:4px 8px;color:var(--mute);font-size:13px}
+.sc{max-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.nt{grid-template-columns:52px 1fr}.amt.stt{text-align:left;text-decoration:none;font-weight:400;color:var(--ink)}
+.seg .on.n{background:#F59E0B;border-color:#F59E0B;color:#fff}
 </style>
 </head>
 <body>
-<div id="bar"></div>
-<header><select id="sheet"></select><button id="newSheet">+ Đợt</button><button id="menu" aria-label="Menu">≡</button></header>
+<div id="bar"><div class="spin"></div></div>
+<header><select id="sheet"></select><button id="newSheet">+ Đợt</button><button id="menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
 <main id="app"></main>
 <button class="fab" id="fab" aria-label="Thêm giao dịch">+<span>Thêm</span></button>
 <div id="drawer"><nav>
   <button data-v="main">Trang chính</button><button data-v="detail">Xem bảng chi tiết</button><button id="rename">Đổi tên đợt</button><button id="delSheet" class="del">Xóa đợt</button><button id="logout">Đăng xuất</button>
 </nav></div>
 <dialog id="addDlg">
-  <div class="seg"><button class="o on" data-k="chi">Chi</button><button class="i" data-k="thu">Thu</button></div>
-  <label>Ngày</label><div class="dr"><input id="aDate" type="date"><button type="button" class="keep" id="aKeep">Giữ</button></div>
-  <label>Số tiền (nghìn đồng)</label><input id="aAmt" inputmode="decimal" autocomplete="off" placeholder="VD: 40">
+  <div class="seg"><button class="o on" data-k="chi">Chi</button><button class="i" data-k="thu">Thu</button><button class="n" data-k="note">Note</button></div>
+  <div id="nBox"><label>Ngày</label><div class="dr"><input id="aDate" type="date"><button type="button" class="keep" id="aKeep">Giữ</button></div>
+  <label>Số tiền (nghìn đồng)</label><input id="aAmt" inputmode="decimal" autocomplete="off" placeholder="VD: 40"></div>
   <label>Nội dung</label><input id="aTxt" maxlength="200" autocomplete="off">
   <div id="whoBox"><label>Ai</label><select id="aWho"></select></div>
   <button class="go" id="aSave">Lưu</button><button class="cancel" id="aCancel">Hủy</button>
@@ -73,7 +78,7 @@ td.n{text-align:right}td.t{max-width:110px;overflow:hidden;text-overflow:ellipsi
 <dialog id="loginDlg"><label>Nhập mã truy cập</label><input id="tok" type="password" autocomplete="off"><button class="go" id="tokGo">Vào</button></dialog>
 <div id="msg"></div>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycby15KfKz3ooqbTxq6vVI4eFj-P8VJdIwbEy_Qxrr1MWCmLK9Ird--VFhccKthiBqaM/exec';
+const API = 'DÁN_LINK_WEB_APP_/exec_VÀO_ĐÂY';
 const GROUPS = [['Tiến + Kiên', '#FEF08A'], ['Chung', '#A5F3FC'], ['Tôi', '#F5D0FE'], ['Tiến + Tuấn', '#FED7AA']];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -87,7 +92,7 @@ let TOK = localStorage.getItem('tok') || '', kind = 'chi';
 function toast(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', 2600); }
 
 let nb = 0;
-const busy = d => { nb += d; $('#bar').style.display = nb > 0 ? 'block' : 'none'; };
+const busy = d => { nb += d; $('#bar').style.display = nb > 0 ? 'flex' : 'none'; };
 async function api(action, p = {}, quiet) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
   if (!quiet) busy(1);
@@ -102,7 +107,7 @@ async function api(action, p = {}, quiet) {
 }
 
 async function load(n, q) {
-  S.data[n] = await api('get', { sheet: n }, q);
+  S.data[n] = await api('get', { sheet: n }, q); S.data[n].note = S.data[n].note || [];
   localStorage.setItem('cache', JSON.stringify({ sheets: S.sheets, cur: S.cur, data: S.data }));
 }
 
@@ -113,7 +118,7 @@ async function boot(tries = 0) {
   else if (!S.sheets.length) $('#app').innerHTML = '<div class="empty">Đang tải…</div>';
   try {
     S.sheets = await api('sheets');
-    if (!S.sheets.includes(S.cur)) S.cur = S.sheets[S.sheets.length - 1];
+    if (!S.sheets.includes(S.cur)) S.cur = S.sheets[1] || S.sheets[0];
     fillSheets(); await load(S.cur); render();
   } catch (e) {
     if (!TOK) return boot();
@@ -123,7 +128,7 @@ async function boot(tries = 0) {
   }
 }
 async function refresh(q) { if (!S.cur) return boot(); await load(S.cur, q); render(); }
-async function open_() { $('#app').innerHTML = '<div class="spin"></div>'; try { await load(S.cur); render(); } catch (er) { toast(er.message); } }
+async function open_() { try { await load(S.cur); render(); } catch (er) { toast(er.message); } }
 
 $('#tokGo').onclick = () => { TOK = $('#tok').value.trim(); localStorage.setItem('tok', TOK); $('#tok').value = ''; $('#loginDlg').close(); boot(); };
 $('#logout').onclick = () => { localStorage.clear(); location.reload(); };
@@ -131,7 +136,7 @@ function fillSheets() { $('#sheet').innerHTML = S.sheets.map(n => `<option ${n =
 $('#sheet').onchange = async e => { S.cur = e.target.value; await open_(); };
 $('#newSheet').onclick = async () => {
   const n = prompt('Tên đợt mới:', 'Dot_' + (S.sheets.length + 1)); if (!n) return;
-  try { $('#app').innerHTML = '<div class="spin"></div>'; await api('newSheet', { name: n }); S.sheets = await api('sheets'); S.cur = n.trim(); fillSheets(); await open_(); toast('Đã tạo đợt mới'); } catch (e) { toast(e.message); render(); }
+  try { await api('newSheet', { name: n }); S.sheets = await api('sheets'); S.cur = n.trim(); fillSheets(); await open_(); toast('Đã tạo đợt mới'); } catch (e) { toast(e.message); render(); }
 };
 $('#menu').onclick = () => $('#drawer').classList.add('on');
 $('#drawer').onclick = e => {
@@ -140,9 +145,15 @@ $('#drawer').onclick = e => {
   if (e.target.id !== 'logout') $('#drawer').classList.remove('on');
 };
 
-function rowsHtml(list, chi) {
+const OPEN = JSON.parse(localStorage.getItem('open') || '{}'); // true = hiện tất cả; mặc định chỉ 3 dòng mới nhất
+const sect = (id, title, head, list, chi) => `<h2>${title} <button class="fold" data-f="${id}" aria-label="Hiện tất cả hoặc thu gọn còn 3 dòng">${OPEN[id] ? '▲' : '▼'}</button></h2><div class="box">${head}${rowsHtml(list, chi, OPEN[id] ? 0 : 3)}</div>`;
+function noteHtml(list) {
+  if (!list.length) return '<div class="empty">Chưa có ghi chú</div>';
+  return [...list].sort((a, b) => a.stt - b.stt).map(r => `<div class="tr nt"><button class="amt stt" data-k="note" data-i="${list.indexOf(r)}">${r.stt}</button><span>${esc(r.content)}</span></div>`).join('');
+}
+function rowsHtml(list, chi, lim) {
   if (!list.length) return '<div class="empty">Chưa có giao dịch</div>';
-  return list.map((r, i) => ({ r, i })).sort((a, b) => b.r.date.localeCompare(a.r.date)).map(({ r, i }) => `<div class="tr ${chi ? 'chi' : 'thu'}"><span class="d">${dm(r.date)}</span>
+  return list.map((r, i) => ({ r, i })).sort((a, b) => b.r.date.localeCompare(a.r.date)).slice(0, lim || list.length).map(({ r, i }) => `<div class="tr ${chi ? 'chi' : 'thu'}"><span class="d">${dm(r.date)}</span>
     <button class="amt ${chi ? 'out' : 'in'}" data-k="${chi ? 'chi' : 'thu'}" data-i="${i}">${chi ? '-' : '+'}${k(r.amount)}</button><span>${esc(r.content)}</span>${chi ? `<span class="who">${esc(r.who)}</span>` : ''}</div>`).join('');
 }
 
@@ -154,15 +165,17 @@ function detailHtml(d) {
   const foot = GROUPS.map(([g]) => `<td class="n">${k(sum(chi.filter(r => r.who === g)))}</td><td></td>`).join('');
   const thu = [...d.thu].sort((a, b) => a.date.localeCompare(b.date));
   return `<h2>Bảng chi</h2><div class="wrap"><table><thead><tr><th rowspan="2">Ngày</th>${head}</tr><tr>${sub}</tr></thead><tbody>${body}</tbody><tfoot><tr><td>Tổng</td>${foot}</tr></tfoot></table></div>
-    <h2>Bảng thu</h2><div class="wrap"><table><thead><tr><th>Ngày</th><th>Tiền</th><th>Nội dung</th></tr></thead><tbody>${thu.map(r => `<tr><td>${dm(r.date)}</td><td class="n">${k(r.amount)}</td><td>${esc(r.content)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Tổng</td><td class="n">${k(sum(thu))}</td><td></td></tr></tfoot></table></div>`;
+    <h2>Bảng thu</h2><div class="wrap"><table><thead><tr><th>Ngày</th><th>Tiền</th><th>Nội dung</th></tr></thead><tbody>${thu.map(r => `<tr><td>${dm(r.date)}</td><td class="n">${k(r.amount)}</td><td>${esc(r.content)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Tổng</td><td class="n">${k(sum(thu))}</td><td></td></tr></tfoot></table></div>
+    <h2>Note</h2><div class="wrap"><table><thead><tr><th>STT</th><th>Nội dung</th></tr></thead><tbody>${(d.note || []).map(r => `<tr><td>${r.stt}</td><td>${esc(r.content)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function render() {
   const d = S.data[S.cur]; if (!d) return;
   const i = sum(d.thu), o = sum(d.chi), main = S.view === 'main';
   let h = `<div class="cards"><div class="card i"><small>Tổng thu</small><b>${k(i)}</b></div><div class="card o"><small>Tổng chi</small><b>${k(o)}</b></div><div class="card"><small>Còn lại</small><b>${k(i - o)}</b></div></div>`;
-  h += main ? `<h2>Bảng thu</h2><div class="box"><div class="th thu"><span>Ngày</span><span style="text-align:right">Tiền</span><span>Nội dung</span></div>${rowsHtml(d.thu, false)}</div>
-    <h2>Bảng chi</h2><div class="box"><div class="th chi"><span>Ngày</span><span style="text-align:right">Tiền</span><span>Nội dung</span><span>Ai</span></div>${rowsHtml(d.chi, true)}</div>` : detailHtml(d);
+  h += main ? sect('thu', 'Bảng thu', '<div class="th thu"><span>Ngày</span><span style="text-align:right">Tiền</span><span>Nội dung</span></div>', d.thu, false)
+    + sect('chi', 'Bảng chi', '<div class="th chi"><span>Ngày</span><span style="text-align:right">Tiền</span><span>Nội dung</span><span>Ai</span></div>', d.chi, true)
+    + `<h2>Note</h2><div class="box"><div class="th nt"><span>STT</span><span>Nội dung</span></div>${noteHtml(d.note || [])}</div>` : detailHtml(d);
   $('#app').innerHTML = h;
   $('#fab').style.display = main ? '' : 'none';
   document.querySelectorAll('#drawer [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
@@ -185,18 +198,25 @@ $('#fab').onclick = () => {
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
   kind = b.dataset.k; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
   $('#whoBox').style.display = kind === 'chi' ? '' : 'none';
+  $('#nBox').style.display = kind === 'note' ? 'none' : '';
 });
 $('#aCancel').onclick = () => $('#addDlg').close();
 $('#aSave').onclick = async () => {
   const n = parseFloat($('#aAmt').value.replace(',', '.'));
-  if (!(n > 0)) { const a = $('#aAmt'); a.style.borderColor = 'var(--out)'; a.placeholder = 'Nhập số tiền hợp lệ'; return a.focus(); }
+  if (kind === 'note' && !$('#aTxt').value.trim()) return $('#aTxt').focus();
+  if (kind !== 'note' && !(n > 0)) { const a = $('#aAmt'); a.style.borderColor = 'var(--out)'; a.placeholder = 'Nhập số tiền hợp lệ'; return a.focus(); }
   const sh = S.cur, p = { kind, date: $('#aDate').value, amount: n, content: $('#aTxt').value, who: $('#aWho').value };
-  const it = { date: p.date, amount: n, content: p.content, who: p.who }, list = S.data[sh][kind];
+  const list = S.data[sh][kind] = S.data[sh][kind] || [];
+  const it = kind === 'note' ? { stt: list.reduce((m, x) => Math.max(m, x.stt), 0) + 1, content: p.content } : { date: p.date, amount: n, content: p.content, who: p.who };
   list.push(it); $('#addDlg').close(); render(); // hiện ngay, gửi lên Sheet chạy nền
   try { S.data[sh] = await api('add', { sheet: sh, ...p }); if (S.cur === sh) render(); toast('Đã lưu'); }
   catch (e) { const i = list.indexOf(it); if (i >= 0) list.splice(i, 1); if (S.cur === sh) render(); toast(e.message); }
 };
 
+$('#app').addEventListener('click', e => {
+  const b = e.target.closest('.fold'); if (!b) return;
+  OPEN[b.dataset.f] = !OPEN[b.dataset.f]; localStorage.setItem('open', JSON.stringify(OPEN)); render();
+});
 function ask(msg) {
   return new Promise(res => {
     const d = $('#cfmDlg'), done = v => { d.close(); res(v); };
@@ -219,8 +239,8 @@ $('#rename').onclick = async () => {
 $('#delSheet').onclick = async () => {
   if (S.sheets.length < 2) return toast('Phải giữ lại ít nhất 1 đợt');
   if (!(await ask('Xóa đợt "' + S.cur + '" và toàn bộ dữ liệu trong đó?'))) return;
-  const sh = S.cur; $('#app').innerHTML = '<div class="spin"></div>';
-  try { await api('deleteSheet', { sheet: sh }); S.sheets = await api('sheets'); delete S.data[sh]; S.cur = S.sheets[S.sheets.length - 1]; fillSheets(); await open_(); toast('Đã xóa đợt'); }
+  const sh = S.cur;
+  try { await api('deleteSheet', { sheet: sh }); S.sheets = await api('sheets'); delete S.data[sh]; S.cur = S.sheets[1] || S.sheets[0]; fillSheets(); await open_(); toast('Đã xóa đợt'); }
   catch (er) { toast(er.message); render(); }
 };
 setInterval(() => { if (!document.hidden && TOK && !nb && !$('#addDlg').open && !$('#cfmDlg').open) refresh(true).catch(() => {}); }, 20000);
