@@ -25,8 +25,8 @@ main{max-width:720px;margin:0 auto;padding:4px 14px}
 .card.i{background:#ECFDF5;border-color:#D1FAE5}.card.i small{color:#065F46}.card.i b{color:var(--in)}
 .card.o{background:#FFF1F2;border-color:#FFE4E6}.card.o small{color:#9F1239}.card.o b{color:var(--out)}
 h2{font-size:16px;margin:0 0 8px}.box{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:6px 12px;margin-bottom:18px}
-.th,.tr{display:grid;gap:8px;padding:9px 0;align-items:center}.thu{grid-template-columns:48px 76px 1fr}.chi{grid-template-columns:48px 76px 1fr auto}
-.th{color:var(--mute);font-size:13px;border-bottom:1px solid var(--ln)}.tr+.tr{border-top:1px solid var(--bg)}.tr .d{color:var(--mute)}.tr b{text-align:right}
+.th,.tr{display:grid;gap:8px;padding:9px 0;align-items:center}.thu{grid-template-columns:44px 62px minmax(0,1fr)}.chi{grid-template-columns:44px 62px minmax(0,1fr) auto}
+.th{color:var(--ink);font-weight:700;font-size:13px;border-bottom:1px solid var(--ln)}.tr+.tr{border-top:1px solid var(--bg)}.tr .d{color:var(--ink)}.tr b,.tr .c{text-align:center}
 .in{color:var(--in)}.out{color:var(--out)}.who{font-size:12px;background:var(--indl);color:var(--ind);border-radius:99px;padding:2px 9px;white-space:nowrap}
 .empty{text-align:center;color:var(--mute);padding:18px 0}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);min-width:170px;height:58px;border:0;border-radius:99px;background:var(--ind);color:#fff;font-size:30px;font-weight:300;box-shadow:0 8px 20px rgba(79,70,229,.28)}
@@ -41,7 +41,7 @@ dialog label{display:block;margin:10px 0 3px;color:var(--mute);font-size:13px}di
 .go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:var(--ind);color:#fff;font-weight:600}
 .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:18px;border:1px solid var(--ln);border-radius:var(--r);background:#fff}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:7px 8px;white-space:nowrap;border-bottom:1px solid var(--bg)}th{text-align:center}
-td.n{text-align:right}td.t{max-width:110px;overflow:hidden;text-overflow:ellipsis}tfoot td{font-weight:700;border-top:2px solid var(--ln)}
+td.n{text-align:right;white-space:nowrap}tfoot td{font-weight:700;border-top:2px solid var(--ln)}
 #msg{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 90px);text-align:center;color:#fff;background:#0F172A;border-radius:12px;padding:10px;display:none;z-index:20}
 #bar{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #bar .spin{width:72px;height:72px;margin:0;border:6px solid rgba(255,255,255,.35);border-top-color:#fff}
@@ -54,8 +54,11 @@ td.n{text-align:right}td.t{max-width:110px;overflow:hidden;text-overflow:ellipsi
 .dr{display:flex;gap:8px}.dr input{flex:1;min-width:0}.keep{border:0;border-radius:12px;padding:0 16px;background:var(--ind);color:#fff;font-weight:600;white-space:nowrap}
 h2.c{margin-bottom:18px}.fold{background:none;border:0;padding:4px 8px;color:var(--mute);font-size:13px}
 .sc{max-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.nt{grid-template-columns:52px 1fr}.amt.stt{text-align:left;text-decoration:none;font-weight:400;color:var(--ink)}
+.nt{grid-template-columns:44px minmax(0,1fr)}.amt.stt{text-align:left;text-decoration:none;font-weight:400;color:var(--ink)}
 .seg .on.n{background:#F59E0B;border-color:#F59E0B;color:#fff}
+.hc{text-align:center}.tr{cursor:pointer;-webkit-user-select:none;user-select:none}.tr:active{background:var(--bg)}.tr span{min-width:0;overflow-wrap:anywhere}
+.fx{table-layout:fixed}td{white-space:normal;overflow-wrap:anywhere}th{white-space:nowrap}
+.stk td:first-child,.stk th:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 var(--ln)}.stk th:first-child{z-index:3}
 </style>
 </head>
 <body>
@@ -74,11 +77,12 @@ h2.c{margin-bottom:18px}.fold{background:none;border:0;padding:4px 8px;color:var
   <div id="whoBox"><label>Ai</label><select id="aWho"></select></div>
   <button class="go" id="aSave">Lưu</button><button class="cancel" id="aCancel">Hủy</button>
 </dialog>
+<dialog id="actDlg"><p style="margin:4px 0 0;font-size:17px">Bạn muốn thay đổi dữ liệu này?</p><button class="go" id="actEdit">Sửa</button><button class="go danger" id="actDel" style="margin-top:8px">Xóa</button><button class="cancel" id="actNo">Hủy</button></dialog>
 <dialog id="cfmDlg"><p id="cfmTxt" style="margin:4px 0 0;font-size:17px"></p><button class="go danger" id="cfmOk">Xóa</button><button class="cancel" id="cfmNo">Hủy</button></dialog>
 <dialog id="loginDlg"><label>Nhập mã truy cập</label><input id="tok" type="password" autocomplete="off"><button class="go" id="tokGo">Vào</button></dialog>
 <div id="msg"></div>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycby15KfKz3ooqbTxq6vVI4eFj-P8VJdIwbEy_Qxrr1MWCmLK9Ird--VFhccKthiBqaM/exec';
+const API = 'DÁN_LINK_WEB_APP_/exec_VÀO_ĐÂY';
 const GROUPS = [['Tiến + Kiên', '#FEF08A'], ['Chung', '#A5F3FC'], ['Tôi', '#F5D0FE'], ['Tiến + Tuấn', '#FED7AA']];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -149,12 +153,12 @@ const OPEN = JSON.parse(localStorage.getItem('open') || '{}'); // true = hiện 
 const sect = (id, title, head, list, chi) => `<h2>${title} <button class="fold" data-f="${id}" aria-label="Hiện tất cả hoặc thu gọn còn 3 dòng">${OPEN[id] ? '▲' : '▼'}</button></h2><div class="box">${head}${rowsHtml(list, chi, OPEN[id] ? 0 : 3)}</div>`;
 function noteHtml(list) {
   if (!list.length) return '<div class="empty">Chưa có ghi chú</div>';
-  return [...list].sort((a, b) => a.stt - b.stt).map(r => `<div class="tr nt"><button class="amt stt" data-k="note" data-i="${list.indexOf(r)}">${r.stt}</button><span>${esc(r.content)}</span></div>`).join('');
+  return [...list].sort((a, b) => a.stt - b.stt).map(r => `<div class="tr nt" data-k="note" data-i="${list.indexOf(r)}"><span class="c">${r.stt}</span><span>${esc(r.content)}</span></div>`).join('');
 }
 function rowsHtml(list, chi, lim) {
   if (!list.length) return '<div class="empty">Chưa có giao dịch</div>';
-  return list.map((r, i) => ({ r, i })).sort((a, b) => b.r.date.localeCompare(a.r.date)).slice(0, lim || list.length).map(({ r, i }) => `<div class="tr ${chi ? 'chi' : 'thu'}"><span class="d">${dm(r.date)}</span>
-    <button class="amt ${chi ? 'out' : 'in'}" data-k="${chi ? 'chi' : 'thu'}" data-i="${i}">${chi ? '-' : '+'}${k(r.amount)}</button><span>${esc(r.content)}</span>${chi ? `<span class="who">${esc(r.who)}</span>` : ''}</div>`).join('');
+  return list.map((r, i) => ({ r, i })).sort((a, b) => b.r.date.localeCompare(a.r.date)).slice(0, lim || list.length).map(({ r, i }) => `<div class="tr ${chi ? 'chi' : 'thu'}" data-k="${chi ? 'chi' : 'thu'}" data-i="${i}"><span class="d">${dm(r.date)}</span>
+    <b class="${chi ? 'out' : 'in'}">${chi ? '-' : '+'}${k(r.amount)}</b><span>${esc(r.content)}</span>${chi ? `<span class="who">${esc(r.who)}</span>` : ''}</div>`).join('');
 }
 
 function detailHtml(d) {
@@ -164,18 +168,19 @@ function detailHtml(d) {
   const body = chi.map(r => `<tr><td>${dm(r.date)}</td>${GROUPS.map(([g]) => r.who === g ? `<td class="n">${k(r.amount)}</td><td class="t">${esc(r.content)}</td>` : '<td></td><td></td>').join('')}</tr>`).join('');
   const foot = GROUPS.map(([g]) => `<td class="n">${k(sum(chi.filter(r => r.who === g)))}</td><td></td>`).join('');
   const thu = [...d.thu].sort((a, b) => a.date.localeCompare(b.date));
-  return `<h2>Bảng chi</h2><div class="wrap"><table><thead><tr><th rowspan="2">Ngày</th>${head}</tr><tr>${sub}</tr></thead><tbody>${body}</tbody><tfoot><tr><td>Tổng</td>${foot}</tr></tfoot></table></div>
-    <h2>Bảng thu</h2><div class="wrap"><table><thead><tr><th>Ngày</th><th>Tiền</th><th>Nội dung</th></tr></thead><tbody>${thu.map(r => `<tr><td>${dm(r.date)}</td><td class="n">${k(r.amount)}</td><td>${esc(r.content)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Tổng</td><td class="n">${k(sum(thu))}</td><td></td></tr></tfoot></table></div>
-    <h2>Note</h2><div class="wrap"><table><thead><tr><th>STT</th><th>Nội dung</th></tr></thead><tbody>${(d.note || []).map(r => `<tr><td>${r.stt}</td><td>${esc(r.content)}</td></tr>`).join('')}</tbody></table></div>`;
+  const W = 56 + GROUPS.length * 192, cg = '<colgroup><col style="width:56px">' + GROUPS.map(() => '<col style="width:62px"><col style="width:130px">').join('') + '</colgroup>';
+  return `<h2>Bảng chi</h2><div class="wrap"><table class="fx stk" style="width:${W}px;min-width:100%">${cg}<thead><tr><th rowspan="2">Ngày</th>${head}</tr><tr>${sub}</tr></thead><tbody>${body}</tbody><tfoot><tr><td>Tổng</td>${foot}</tr></tfoot></table></div>
+    <h2>Bảng thu</h2><div class="wrap"><table class="fx" style="width:100%"><colgroup><col style="width:56px"><col style="width:66px"><col></colgroup><thead><tr><th>Ngày</th><th>Tiền</th><th>Nội dung</th></tr></thead><tbody>${thu.map(r => `<tr><td>${dm(r.date)}</td><td class="n">${k(r.amount)}</td><td>${esc(r.content)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Tổng</td><td class="n">${k(sum(thu))}</td><td></td></tr></tfoot></table></div>
+    <h2>Note</h2><div class="wrap"><table class="fx" style="width:100%"><colgroup><col style="width:56px"><col></colgroup><thead><tr><th>STT</th><th>Nội dung</th></tr></thead><tbody>${(d.note || []).map(r => `<tr><td>${r.stt}</td><td>${esc(r.content)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function render() {
   const d = S.data[S.cur]; if (!d) return;
   const i = sum(d.thu), o = sum(d.chi), main = S.view === 'main';
   let h = `<div class="cards"><div class="card i"><small>Tổng thu</small><b>${k(i)}</b></div><div class="card o"><small>Tổng chi</small><b>${k(o)}</b></div><div class="card"><small>Còn lại</small><b>${k(i - o)}</b></div></div>`;
-  h += main ? sect('thu', 'Bảng thu', '<div class="th thu"><span>Ngày</span><span style="text-align:right">Tiền</span><span>Nội dung</span></div>', d.thu, false)
-    + sect('chi', 'Bảng chi', '<div class="th chi"><span>Ngày</span><span style="text-align:right">Tiền</span><span>Nội dung</span><span>Ai</span></div>', d.chi, true)
-    + `<h2>Note</h2><div class="box"><div class="th nt"><span>STT</span><span>Nội dung</span></div>${noteHtml(d.note || [])}</div>` : detailHtml(d);
+  h += main ? sect('thu', 'Bảng thu', '<div class="th thu"><span>Ngày</span><span class="hc">Tiền</span><span class="hc">Nội dung</span></div>', d.thu, false)
+    + sect('chi', 'Bảng chi', '<div class="th chi"><span>Ngày</span><span class="hc">Tiền</span><span class="hc">Nội dung</span><span>Ai</span></div>', d.chi, true)
+    + `<h2>Note</h2><div class="box"><div class="th nt"><span class="hc">STT</span><span class="hc">Nội dung</span></div>${noteHtml(d.note || [])}</div>` : detailHtml(d);
   $('#app').innerHTML = h;
   $('#fab').style.display = main ? '' : 'none';
   document.querySelectorAll('#drawer [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
@@ -191,6 +196,7 @@ $('#aKeep').onclick = () => {
   syncKeep();
 };
 $('#fab').onclick = () => {
+  EDIT = null; document.querySelectorAll('.seg button').forEach(x => { x.disabled = false; x.style.opacity = ''; }); $('#aSave').textContent = 'Lưu'; $('#aKeep').style.display = '';
   $('#aDate').value = keptDate() || today(); syncKeep();
   $('#aAmt').value = ''; $('#aAmt').style.borderColor = ''; $('#aAmt').placeholder = 'VD: 40'; $('#aTxt').value = '';
   $('#addDlg').showModal();
@@ -205,6 +211,14 @@ $('#aSave').onclick = async () => {
   const n = parseFloat($('#aAmt').value.replace(',', '.'));
   if (kind === 'note' && !$('#aTxt').value.trim()) return $('#aTxt').focus();
   if (kind !== 'note' && !(n > 0)) { const a = $('#aAmt'); a.style.borderColor = 'var(--out)'; a.placeholder = 'Nhập số tiền hợp lệ'; return a.focus(); }
+  if (EDIT) {
+    const { sh, kd, it } = EDIT, p = { kind: kd, date: $('#aDate').value, amount: n, content: $('#aTxt').value, who: $('#aWho').value };
+    const old = { date: it.date, amount: it.amount, content: it.content, who: it.who };
+    $('#addDlg').close();
+    try { S.data[sh] = await api('update', { sheet: sh, row: it.row, old, ...p }); if (S.cur === sh) render(); toast('Đã cập nhật'); }
+    catch (e) { toast(e.message); await refresh(true).catch(() => {}); }
+    return;
+  }
   const sh = S.cur, p = { kind, date: $('#aDate').value, amount: n, content: $('#aTxt').value, who: $('#aWho').value };
   const list = S.data[sh][kind] = S.data[sh][kind] || [];
   const it = kind === 'note' ? { stt: list.reduce((m, x) => Math.max(m, x.stt), 0) + 1, content: p.content } : { date: p.date, amount: n, content: p.content, who: p.who };
@@ -223,11 +237,27 @@ function ask(msg) {
     $('#cfmTxt').textContent = msg; $('#cfmOk').onclick = () => done(true); $('#cfmNo').onclick = () => done(false); d.oncancel = () => res(false); d.showModal();
   });
 }
+let EDIT = null; // { sh, kd, it } khi đang sửa một dòng
+const pick = () => new Promise(res => {
+  const d = $('#actDlg'), done = v => { d.close(); res(v); };
+  $('#actEdit').onclick = () => done('edit'); $('#actDel').onclick = () => done('del'); $('#actNo').onclick = () => done(null);
+  d.oncancel = () => res(null); d.showModal();
+});
+function openEdit(sh, kd, it) {
+  EDIT = { sh, kd, it }; kind = kd;
+  document.querySelectorAll('.seg button').forEach(x => { const me = x.dataset.k === kd; x.classList.toggle('on', me); x.disabled = !me; x.style.opacity = me ? '' : '.35'; });
+  $('#whoBox').style.display = kd === 'chi' ? '' : 'none'; $('#nBox').style.display = kd === 'note' ? 'none' : '';
+  $('#aDate').value = it.date || today(); $('#aKeep').style.display = 'none';
+  $('#aAmt').value = it.amount != null ? it.amount : ''; $('#aAmt').style.borderColor = '';
+  $('#aTxt').value = it.content; if (kd === 'chi') $('#aWho').value = it.who;
+  $('#aSave').textContent = 'Lưu thay đổi'; $('#addDlg').showModal();
+}
 $('#app').addEventListener('click', async e => {
-  const b = e.target.closest('.amt'); if (!b) return;
-  const sh = S.cur, kd = b.dataset.k, list = S.data[sh][kd], it = list[+b.dataset.i];
+  const t = e.target.closest('.tr[data-k]'); if (!t) return;
+  const sh = S.cur, kd = t.dataset.k, list = S.data[sh][kd], it = list[+t.dataset.i];
   if (!it || !it.row) return toast('Đang đồng bộ, thử lại sau giây lát');
-  if (!(await ask('Bạn muốn xóa dữ liệu này?'))) return;
+  const c = await pick(); if (!c) return;
+  if (c === 'edit') return openEdit(sh, kd, it);
   list.splice(list.indexOf(it), 1); render();
   try { S.data[sh] = await api('delete', { sheet: sh, kind: kd, row: it.row, who: it.who, date: it.date, amount: it.amount, content: it.content }); if (S.cur === sh) render(); toast('Đã xóa'); }
   catch (er) { toast(er.message); await refresh(true).catch(() => {}); }
@@ -243,7 +273,7 @@ $('#delSheet').onclick = async () => {
   try { await api('deleteSheet', { sheet: sh }); S.sheets = await api('sheets'); delete S.data[sh]; S.cur = S.sheets[1] || S.sheets[0]; fillSheets(); await open_(); toast('Đã xóa đợt'); }
   catch (er) { toast(er.message); render(); }
 };
-setInterval(() => { if (!document.hidden && TOK && !nb && !$('#addDlg').open && !$('#cfmDlg').open) refresh(true).catch(() => {}); }, 20000);
+setInterval(() => { if (!document.hidden && TOK && !nb && !$('#addDlg').open && !$('#cfmDlg').open && !$('#actDlg').open) refresh(true).catch(() => {}); }, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && TOK) refresh(true).catch(() => {}); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 boot();
