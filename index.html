@@ -58,7 +58,14 @@ h2.c{margin-bottom:18px}.fold{background:none;border:0;padding:4px 8px;color:var
 .seg .on.n{background:#F59E0B;border-color:#F59E0B;color:#fff}
 .hc{text-align:center}.tr{cursor:pointer;-webkit-user-select:none;user-select:none}.tr:active{background:var(--bg)}.tr span{min-width:0;overflow-wrap:anywhere}
 .fx{table-layout:fixed}td{white-space:normal;overflow-wrap:anywhere}th{white-space:nowrap}
-.stk td:first-child,.stk th:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 var(--ln)}.stk th:first-child{z-index:3}
+
+.stk{border-collapse:separate;border-spacing:0}
+.stk td,.stk th{border-bottom:1px solid var(--bg)}
+.stk thead th{border-bottom:1px solid var(--ln)}
+.stk tfoot td{border-top:2px solid var(--ln)}
+.stk thead tr:first-child th:first-child,.stk tbody td:first-child,.stk tfoot td:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 var(--ln)}
+.stk thead tr:first-child th:first-child{z-index:3}
+  
 </style>
 </head>
 <body>
