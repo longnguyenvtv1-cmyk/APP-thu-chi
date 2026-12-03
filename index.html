@@ -26,7 +26,7 @@ main{max-width:720px;margin:0 auto;padding:4px 14px}
 .card.o{background:#FFF1F2;border-color:#FFE4E6}.card.o small{color:#9F1239}.card.o b{color:var(--out)}
 h2{font-size:16px;margin:0 0 8px}.box{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:6px 12px;margin-bottom:18px}
 .th,.tr{display:grid;gap:8px;padding:9px 0;align-items:center}.thu{grid-template-columns:44px 62px minmax(0,1fr)}.chi{grid-template-columns:44px 62px minmax(0,1fr) auto}
-.th{color:var(--ink);font-weight:700;font-size:13px;border-bottom:1px solid var(--ln)}.tr+.tr{border-top:1px solid var(--bg)}.tr .d{color:var(--ink)}.tr b,.tr .c{text-align:center}
+.th{color:var(--ink);font-weight:700;font-size:13px;border-bottom:1px solid var(--ln)}.tr+.tr{border-top:1px solid var(--ln)}.tr .d{color:var(--ink)}.tr b,.tr .c{text-align:center}
 .in{color:var(--in)}.out{color:var(--out)}.who{font-size:12px;background:var(--indl);color:var(--ind);border-radius:99px;padding:2px 9px;white-space:nowrap}
 .empty{text-align:center;color:var(--mute);padding:18px 0}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);min-width:170px;height:58px;border:0;border-radius:99px;background:var(--ind);color:#fff;font-size:30px;font-weight:300;box-shadow:0 8px 20px rgba(79,70,229,.28)}
@@ -40,7 +40,7 @@ dialog label{display:block;margin:10px 0 3px;color:var(--mute);font-size:13px}di
 .seg .on.o{background:var(--out);border-color:var(--out);color:#fff}.seg .on.i{background:var(--in);border-color:var(--in);color:#fff}
 .go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:var(--ind);color:#fff;font-weight:600}
 .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:18px;border:1px solid var(--ln);border-radius:var(--r);background:#fff}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:7px 8px;white-space:nowrap;border-bottom:1px solid var(--bg)}th{text-align:center}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:7px 8px;white-space:nowrap;border-bottom:1px solid var(--ln)}th{text-align:center}
 td.n{text-align:right;white-space:nowrap}tfoot td{font-weight:700;border-top:2px solid var(--ln)}
 #msg{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 90px);text-align:center;color:#fff;background:#0F172A;border-radius:12px;padding:10px;display:none;z-index:20}
 #bar{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -48,7 +48,7 @@ td.n{text-align:right;white-space:nowrap}tfoot td{font-weight:700;border-top:2px
 @keyframes bar{from{background-position:-50% 0}to{background-position:150% 0}}
 .spin{width:34px;height:34px;margin:70px auto;border:3px solid var(--ln);border-top-color:var(--ind);border-radius:50%;animation:rot .8s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
-.cancel{width:100%;margin-top:8px;padding:13px;border:0;border-radius:14px;background:var(--bg);color:var(--mute);font-weight:600}
+.cancel{width:100%;margin-top:8px;padding:13px;border:0;border-radius:14px;background:var(--ln);color:var(--mute);font-weight:600}
 .amt{background:none;border:0;padding:0;font-weight:700;text-align:right;text-decoration:underline dotted;text-underline-offset:3px}
 .danger{background:var(--out)}#drawer .del{color:var(--out)}
 .dr{display:flex;gap:8px}.dr input{flex:1;min-width:0}.keep{border:0;border-radius:12px;padding:0 16px;background:var(--ind);color:#fff;font-weight:600;white-space:nowrap}
@@ -60,7 +60,7 @@ h2.c{margin-bottom:18px}.fold{background:none;border:0;padding:4px 8px;color:var
 .fx{table-layout:fixed}td{white-space:normal;overflow-wrap:anywhere}th{white-space:nowrap}
 
 .stk{border-collapse:separate;border-spacing:0}
-.stk td,.stk th{border-bottom:1px solid var(--bg)}
+.stk td,.stk th{border-bottom:1px solid var(--ln)}
 .stk thead th{border-bottom:1px solid var(--ln)}
 .stk tfoot td{border-top:2px solid var(--ln)}
 .stk thead tr:first-child th:first-child,.stk tbody td:first-child,.stk tfoot td:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 var(--ln)}
@@ -175,7 +175,7 @@ function detailHtml(d) {
   const body = chi.map(r => `<tr><td>${dm(r.date)}</td>${GROUPS.map(([g]) => r.who === g ? `<td class="n">${k(r.amount)}</td><td class="t">${esc(r.content)}</td>` : '<td></td><td></td>').join('')}</tr>`).join('');
   const foot = GROUPS.map(([g]) => `<td class="n">${k(sum(chi.filter(r => r.who === g)))}</td><td></td>`).join('');
   const thu = [...d.thu].sort((a, b) => a.date.localeCompare(b.date));
-  const W = 56 + GROUPS.length * 192, cg = '<colgroup><col style="width:56px">' + GROUPS.map(() => '<col style="width:62px"><col style="width:130px">').join('') + '</colgroup>';
+  const W = 44 + GROUPS.length * 158, cg = '<colgroup><col style="width:44px">' + GROUPS.map(() => '<col style="width:54px"><col style="width:104px">').join('') + '</colgroup>';
   return `<h2>Bảng chi</h2><div class="wrap"><table class="fx stk" style="width:${W}px;min-width:100%">${cg}<thead><tr><th rowspan="2">Ngày</th>${head}</tr><tr>${sub}</tr></thead><tbody>${body}</tbody><tfoot><tr><td>Tổng</td>${foot}</tr></tfoot></table></div>
     <h2>Bảng thu</h2><div class="wrap"><table class="fx" style="width:100%"><colgroup><col style="width:56px"><col style="width:66px"><col></colgroup><thead><tr><th>Ngày</th><th>Tiền</th><th>Nội dung</th></tr></thead><tbody>${thu.map(r => `<tr><td>${dm(r.date)}</td><td class="n">${k(r.amount)}</td><td>${esc(r.content)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Tổng</td><td class="n">${k(sum(thu))}</td><td></td></tr></tfoot></table></div>
     <h2>Note</h2><div class="wrap"><table class="fx" style="width:100%"><colgroup><col style="width:56px"><col></colgroup><thead><tr><th>STT</th><th>Nội dung</th></tr></thead><tbody>${(d.note || []).map(r => `<tr><td>${r.stt}</td><td>${esc(r.content)}</td></tr>`).join('')}</tbody></table></div>`;
