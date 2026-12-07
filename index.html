@@ -103,7 +103,7 @@ let pay = 'tk';
 function setPay() { document.querySelectorAll('.pays button').forEach(x => x.classList.toggle('on', x.dataset.p === pay)); }
 function cardsHtml(d) {
   const t = p => sum(d.thu.filter(r => isTm(r) === p)), c = p => sum(d.chi.filter(r => isTm(r) === p));
-  const card = (cls, lab, a, b) => `<div class="card ${cls}"><small>${lab}</small><b>${k(a + b)}</b><em>TK ${k(a)}</em><em>💵 TM ${k(b)}</em></div>`;
+  const card = (cls, lab, a, b) => `<div class="card ${cls}"><small>${lab}</small><b>${k(a + b)}</b><em>🏦 ${k(a)}</em><em>💵 ${k(b)}</em></div>`;
   return `<div class="cards">${card('i', 'Tổng thu', t(false), t(true))}${card('o', 'Tổng chi', c(false), c(true))}${card('', 'Còn lại', t(false) - c(false), t(true) - c(true))}</div>`;
 }
 const today = () => new Date(new Date() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
