@@ -65,7 +65,8 @@ h2.c{margin-bottom:18px}.fold{background:none;border:0;padding:4px 8px;color:var
 .stk tfoot td{border-top:2px solid var(--ln)}
 .stk thead tr:first-child th:first-child,.stk tbody td:first-child,.stk tfoot td:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 var(--ln)}
 .stk thead tr:first-child th:first-child{z-index:3}
-  
+.card em{display:block;font-style:normal;font-size:11px;line-height:1.5;color:var(--mute)}
+.pays{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pays button{padding:11px;border:1px solid var(--ln);border-radius:12px;background:#fff}.pays .on{background:var(--ind);border-color:var(--ind);color:#fff}
 </style>
 </head>
 <body>
@@ -78,6 +79,7 @@ h2.c{margin-bottom:18px}.fold{background:none;border:0;padding:4px 8px;color:var
 </nav></div>
 <dialog id="addDlg">
   <div class="seg"><button class="o on" data-k="chi">Chi</button><button class="i" data-k="thu">Thu</button><button class="n" data-k="note">Note</button></div>
+  <div class="pays" id="payBox"><button class="on" data-p="tk">Tài khoản</button><button data-p="tm">💵 Tiền mặt</button></div>
   <div id="nBox"><label>Ngày</label><div class="dr"><input id="aDate" type="date"><button type="button" class="keep" id="aKeep">Giữ</button></div>
   <label>Số tiền (nghìn đồng)</label><input id="aAmt" inputmode="decimal" autocomplete="off" placeholder="VD: 40"></div>
   <label>Nội dung</label><input id="aTxt" maxlength="200" autocomplete="off">
@@ -96,6 +98,14 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 const k = n => Number(n).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'k';
 const dm = d => d.slice(8) + '/' + d.slice(5, 7);
 const sum = a => a.reduce((t, x) => t + x.amount, 0);
+const isTm = r => r.pay === 'tm', ico = r => isTm(r) ? '💵 ' : '';
+let pay = 'tk';
+function setPay() { document.querySelectorAll('.pays button').forEach(x => x.classList.toggle('on', x.dataset.p === pay)); }
+function cardsHtml(d) {
+  const t = p => sum(d.thu.filter(r => isTm(r) === p)), c = p => sum(d.chi.filter(r => isTm(r) === p));
+  const card = (cls, lab, a, b) => `<div class="card ${cls}"><small>${lab}</small><b>${k(a + b)}</b><em>TK ${k(a)}</em><em>💵 TM ${k(b)}</em></div>`;
+  return `<div class="cards">${card('i', 'Tổng thu', t(false), t(true))}${card('o', 'Tổng chi', c(false), c(true))}${card('', 'Còn lại', t(false) - c(false), t(true) - c(true))}</div>`;
+}
 const today = () => new Date(new Date() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const S = { sheets: [], cur: '', data: {}, view: 'main' };
 let TOK = localStorage.getItem('tok') || '', kind = 'chi';
@@ -165,26 +175,27 @@ function noteHtml(list) {
 function rowsHtml(list, chi, lim) {
   if (!list.length) return '<div class="empty">Chưa có giao dịch</div>';
   return list.map((r, i) => ({ r, i })).sort((a, b) => b.r.date.localeCompare(a.r.date)).slice(0, lim || list.length).map(({ r, i }) => `<div class="tr ${chi ? 'chi' : 'thu'}" data-k="${chi ? 'chi' : 'thu'}" data-i="${i}"><span class="d">${dm(r.date)}</span>
-    <b class="${chi ? 'out' : 'in'}">${chi ? '-' : '+'}${k(r.amount)}</b><span>${esc(r.content)}</span>${chi ? `<span class="who">${esc(r.who)}</span>` : ''}</div>`).join('');
+    <b class="${chi ? 'out' : 'in'}">${chi ? '-' : '+'}${k(r.amount)}</b><span>${ico(r)}${esc(r.content)}</span>${chi ? `<span class="who">${esc(r.who)}</span>` : ''}</div>`).join('');
 }
 
 function detailHtml(d) {
   const chi = [...d.chi].sort((a, b) => a.date.localeCompare(b.date));
   const head = GROUPS.map(([g, c]) => `<th colspan="2" style="background:${c}">${g}</th>`).join('');
   const sub = GROUPS.map(() => '<th>Tiền</th><th>Nội dung</th>').join('');
-  const body = chi.map(r => `<tr><td>${dm(r.date)}</td>${GROUPS.map(([g]) => r.who === g ? `<td class="n">${k(r.amount)}</td><td class="t">${esc(r.content)}</td>` : '<td></td><td></td>').join('')}</tr>`).join('');
-  const foot = GROUPS.map(([g]) => `<td class="n">${k(sum(chi.filter(r => r.who === g)))}</td><td></td>`).join('');
+  const body = chi.map(r => `<tr><td>${dm(r.date)}</td>${GROUPS.map(([g]) => r.who === g ? `<td class="n">${k(r.amount)}</td><td class="t">${ico(r)}${esc(r.content)}</td>` : '<td></td><td></td>').join('')}</tr>`).join('');
+  const foot = tm => `<tr><td>${tm ? 'TM' : 'TK'}</td>${GROUPS.map(([g]) => `<td class="n">${k(sum(chi.filter(r => r.who === g && isTm(r) === tm)))}</td><td></td>`).join('')}</tr>`;
   const thu = [...d.thu].sort((a, b) => a.date.localeCompare(b.date));
+  const tf = tm => `<tr><td>${tm ? 'TM' : 'TK'}</td><td class="n">${k(sum(thu.filter(r => isTm(r) === tm)))}</td><td></td></tr>`;
   const W = 50 + GROUPS.length * 150, cg = '<colgroup><col style="width:50px">' + GROUPS.map(() => '<col style="width:54px"><col style="width:96px">').join('') + '</colgroup>';
-  return `<h2>Bảng chi</h2><div class="wrap"><table class="fx stk" style="width:${W}px;min-width:100%">${cg}<thead><tr><th rowspan="2">Ngày</th>${head}</tr><tr>${sub}</tr></thead><tbody>${body}</tbody><tfoot><tr><td>Tổng</td>${foot}</tr></tfoot></table></div>
-    <h2>Bảng thu</h2><div class="wrap"><table class="fx" style="width:100%"><colgroup><col style="width:56px"><col style="width:66px"><col></colgroup><thead><tr><th>Ngày</th><th>Tiền</th><th>Nội dung</th></tr></thead><tbody>${thu.map(r => `<tr><td>${dm(r.date)}</td><td class="n">${k(r.amount)}</td><td>${esc(r.content)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Tổng</td><td class="n">${k(sum(thu))}</td><td></td></tr></tfoot></table></div>
+  return `<h2>Bảng chi</h2><div class="wrap"><table class="fx stk" style="width:${W}px;min-width:100%">${cg}<thead><tr><th rowspan="2">Ngày</th>${head}</tr><tr>${sub}</tr></thead><tbody>${body}</tbody><tfoot>${foot(false)}${foot(true)}</tfoot></table></div>
+    <h2>Bảng thu</h2><div class="wrap"><table class="fx" style="width:100%"><colgroup><col style="width:56px"><col style="width:66px"><col></colgroup><thead><tr><th>Ngày</th><th>Tiền</th><th>Nội dung</th></tr></thead><tbody>${thu.map(r => `<tr><td>${dm(r.date)}</td><td class="n">${k(r.amount)}</td><td>${ico(r)}${esc(r.content)}</td></tr>`).join('')}</tbody><tfoot>${tf(false)}${tf(true)}</tfoot></table></div>
     <h2>Note</h2><div class="wrap"><table class="fx" style="width:100%"><colgroup><col style="width:56px"><col></colgroup><thead><tr><th>STT</th><th>Nội dung</th></tr></thead><tbody>${(d.note || []).map(r => `<tr><td>${r.stt}</td><td>${esc(r.content)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function render() {
   const d = S.data[S.cur]; if (!d) return;
   const i = sum(d.thu), o = sum(d.chi), main = S.view === 'main';
-  let h = `<div class="cards"><div class="card i"><small>Tổng thu</small><b>${k(i)}</b></div><div class="card o"><small>Tổng chi</small><b>${k(o)}</b></div><div class="card"><small>Còn lại</small><b>${k(i - o)}</b></div></div>`;
+  let h = cardsHtml(d);
   h += main ? sect('thu', 'Bảng thu', '<div class="th thu"><span>Ngày</span><span class="hc">Tiền</span><span class="hc">Nội dung</span></div>', d.thu, false)
     + sect('chi', 'Bảng chi', '<div class="th chi"><span>Ngày</span><span class="hc">Tiền</span><span class="hc">Nội dung</span><span>Ai</span></div>', d.chi, true)
     + `<h2>Note</h2><div class="box"><div class="th nt"><span class="hc">STT</span><span class="hc">Nội dung</span></div>${noteHtml(d.note || [])}</div>` : detailHtml(d);
@@ -194,6 +205,7 @@ function render() {
 }
 
 $('#aWho').innerHTML = GROUPS.map(([g]) => `<option>${g}</option>`).join('');
+document.querySelectorAll('.pays button').forEach(b => b.onclick = () => { pay = b.dataset.p; setPay(); });
 const keptDate = () => localStorage.getItem('keepDate') || '';
 function syncKeep() { $('#aKeep').textContent = keptDate() && keptDate() === $('#aDate').value ? '✓ Đã giữ' : 'Giữ'; }
 $('#aDate').onchange = syncKeep;
@@ -203,6 +215,7 @@ $('#aKeep').onclick = () => {
   syncKeep();
 };
 $('#fab').onclick = () => {
+  pay = 'tk'; setPay(); $('#payBox').style.display = kind === 'note' ? 'none' : '';
   EDIT = null; document.querySelectorAll('.seg button').forEach(x => { x.disabled = false; x.style.opacity = ''; }); $('#aSave').textContent = 'Lưu'; $('#aKeep').style.display = '';
   $('#aDate').value = keptDate() || today(); syncKeep();
   $('#aAmt').value = ''; $('#aAmt').style.borderColor = ''; $('#aAmt').placeholder = 'VD: 40'; $('#aTxt').value = '';
@@ -212,6 +225,7 @@ document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
   kind = b.dataset.k; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
   $('#whoBox').style.display = kind === 'chi' ? '' : 'none';
   $('#nBox').style.display = kind === 'note' ? 'none' : '';
+  $('#payBox').style.display = kind === 'note' ? 'none' : '';
 });
 $('#aCancel').onclick = () => $('#addDlg').close();
 $('#aSave').onclick = async () => {
@@ -219,16 +233,16 @@ $('#aSave').onclick = async () => {
   if (kind === 'note' && !$('#aTxt').value.trim()) return $('#aTxt').focus();
   if (kind !== 'note' && !(n > 0)) { const a = $('#aAmt'); a.style.borderColor = 'var(--out)'; a.placeholder = 'Nhập số tiền hợp lệ'; return a.focus(); }
   if (EDIT) {
-    const { sh, kd, it } = EDIT, p = { kind: kd, date: $('#aDate').value, amount: n, content: $('#aTxt').value, who: $('#aWho').value };
+    const { sh, kd, it } = EDIT, p = { kind: kd, date: $('#aDate').value, amount: n, content: $('#aTxt').value, who: $('#aWho').value, pay };
     const old = { date: it.date, amount: it.amount, content: it.content, who: it.who };
     $('#addDlg').close();
     try { S.data[sh] = await api('update', { sheet: sh, row: it.row, old, ...p }); if (S.cur === sh) render(); toast('Đã cập nhật'); }
     catch (e) { toast(e.message); await refresh(true).catch(() => {}); }
     return;
   }
-  const sh = S.cur, p = { kind, date: $('#aDate').value, amount: n, content: $('#aTxt').value, who: $('#aWho').value };
+  const sh = S.cur, p = { kind, date: $('#aDate').value, amount: n, content: $('#aTxt').value, who: $('#aWho').value, pay };
   const list = S.data[sh][kind] = S.data[sh][kind] || [];
-  const it = kind === 'note' ? { stt: list.reduce((m, x) => Math.max(m, x.stt), 0) + 1, content: p.content } : { date: p.date, amount: n, content: p.content, who: p.who };
+  const it = kind === 'note' ? { stt: list.reduce((m, x) => Math.max(m, x.stt), 0) + 1, content: p.content } : { date: p.date, amount: n, content: p.content, who: p.who, pay };
   list.push(it); $('#addDlg').close(); render(); // hiện ngay, gửi lên Sheet chạy nền
   try { S.data[sh] = await api('add', { sheet: sh, ...p }); if (S.cur === sh) render(); toast('Đã lưu'); }
   catch (e) { const i = list.indexOf(it); if (i >= 0) list.splice(i, 1); if (S.cur === sh) render(); toast(e.message); }
@@ -257,6 +271,7 @@ function openEdit(sh, kd, it) {
   $('#aDate').value = it.date || today(); $('#aKeep').style.display = 'none';
   $('#aAmt').value = it.amount != null ? it.amount : ''; $('#aAmt').style.borderColor = '';
   $('#aTxt').value = it.content; if (kd === 'chi') $('#aWho').value = it.who;
+  pay = it.pay || 'tk'; setPay(); $('#payBox').style.display = kd === 'note' ? 'none' : '';
   $('#aSave').textContent = 'Lưu thay đổi'; $('#addDlg').showModal();
 }
 $('#app').addEventListener('click', async e => {
