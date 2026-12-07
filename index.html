@@ -174,7 +174,7 @@ function noteHtml(list) {
 }
 function rowsHtml(list, chi, lim) {
   if (!list.length) return '<div class="empty">Chưa có giao dịch</div>';
-  return list.map((r, i) => ({ r, i })).sort((a, b) => b.r.date.localeCompare(a.r.date)).slice(0, lim || list.length).map(({ r, i }) => `<div class="tr ${chi ? 'chi' : 'thu'}" data-k="${chi ? 'chi' : 'thu'}" data-i="${i}"><span class="d">${dm(r.date)}</span>
+  return list.map((r, i) => ({ r, i })).sort((a, b) => b.r.date.localeCompare(a.r.date) || b.i - a.i).slice(0, lim || list.length).map(({ r, i }) => `<div class="tr ${chi ? 'chi' : 'thu'}" data-k="${chi ? 'chi' : 'thu'}" data-i="${i}"><span class="d">${dm(r.date)}</span>
     <b class="${chi ? 'out' : 'in'}">${chi ? '-' : '+'}${k(r.amount)}</b><span>${ico(r)}${esc(r.content)}</span>${chi ? `<span class="who">${esc(r.who)}</span>` : ''}</div>`).join('');
 }
 
