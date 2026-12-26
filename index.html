@@ -51,7 +51,7 @@ td.n{text-align:right;white-space:nowrap}tfoot td{font-weight:700;border-top:2px
 .cancel{width:100%;margin-top:8px;padding:13px;border:0;border-radius:14px;background:var(--ln);color:var(--mute);font-weight:600}
 .amt{background:none;border:0;padding:0;font-weight:700;text-align:right;text-decoration:underline dotted;text-underline-offset:3px}
 .danger{background:var(--out)}#drawer .del{color:var(--out)}
-.dr{display:flex;gap:8px}.dr input{flex:1;min-width:0}.keep{border:0;border-radius:12px;padding:0 16px;background:var(--ind);color:#fff;font-weight:600;white-space:nowrap}
+.dr{display:flex;gap:8px}.dr input{flex:1;min-width:0}
 h2.c{margin-bottom:18px}.fold{background:none;border:0;padding:4px 8px;color:var(--mute);font-size:13px}
 .sc{max-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .nt{grid-template-columns:44px minmax(0,1fr)}.amt.stt{text-align:left;text-decoration:none;font-weight:400;color:var(--ink)}
@@ -80,7 +80,7 @@ h2.c{margin-bottom:18px}.fold{background:none;border:0;padding:4px 8px;color:var
 <dialog id="addDlg">
   <div class="seg"><button class="o on" data-k="chi">Chi</button><button class="i" data-k="thu">Thu</button><button class="n" data-k="note">Note</button></div>
   <div class="pays" id="payBox"><button class="on" data-p="tk">Tài khoản</button><button data-p="tm">💵 Tiền mặt</button></div>
-  <div id="nBox"><label>Ngày</label><div class="dr"><input id="aDate" type="date"><button type="button" class="keep" id="aKeep">Giữ</button></div>
+  <div id="nBox"><label>Ngày</label><div class="dr"><input id="aDate" type="date"></div>
   <label>Số tiền (nghìn đồng)</label><input id="aAmt" inputmode="decimal" autocomplete="off" placeholder="VD: 40"></div>
   <label>Nội dung</label><input id="aTxt" maxlength="200" autocomplete="off">
   <div id="whoBox"><label>Ai</label><select id="aWho"></select></div>
@@ -206,18 +206,11 @@ function render() {
 
 $('#aWho').innerHTML = GROUPS.map(([g]) => `<option>${g}</option>`).join('');
 document.querySelectorAll('.pays button').forEach(b => b.onclick = () => { pay = b.dataset.p; setPay(); });
-const keptDate = () => localStorage.getItem('keepDate') || '';
-function syncKeep() { $('#aKeep').textContent = keptDate() && keptDate() === $('#aDate').value ? '✓ Đã giữ' : 'Giữ'; }
-$('#aDate').onchange = syncKeep;
-$('#aKeep').onclick = () => {
-  const v = $('#aDate').value;
-  if (keptDate() === v) localStorage.removeItem('keepDate'); else if (v) localStorage.setItem('keepDate', v);
-  syncKeep();
-};
+
 $('#fab').onclick = () => {
   pay = 'tk'; setPay(); $('#payBox').style.display = kind === 'note' ? 'none' : '';
-  EDIT = null; document.querySelectorAll('.seg button').forEach(x => { x.disabled = false; x.style.opacity = ''; }); $('#aSave').textContent = 'Lưu'; $('#aKeep').style.display = '';
-  $('#aDate').value = keptDate() || today(); syncKeep();
+  EDIT = null; document.querySelectorAll('.seg button').forEach(x => { x.disabled = false; x.style.opacity = ''; }); $('#aSave').textContent = 'Lưu'; 
+  $('#aDate').value = today();
   $('#aAmt').value = ''; $('#aAmt').style.borderColor = ''; $('#aAmt').placeholder = 'VD: 40'; $('#aTxt').value = '';
   $('#addDlg').showModal();
 };
@@ -268,7 +261,7 @@ function openEdit(sh, kd, it) {
   EDIT = { sh, kd, it }; kind = kd;
   document.querySelectorAll('.seg button').forEach(x => { const me = x.dataset.k === kd; x.classList.toggle('on', me); x.disabled = !me; x.style.opacity = me ? '' : '.35'; });
   $('#whoBox').style.display = kd === 'chi' ? '' : 'none'; $('#nBox').style.display = kd === 'note' ? 'none' : '';
-  $('#aDate').value = it.date || today(); $('#aKeep').style.display = 'none';
+  $('#aDate').value = it.date || today();
   $('#aAmt').value = it.amount != null ? it.amount : ''; $('#aAmt').style.borderColor = '';
   $('#aTxt').value = it.content; if (kd === 'chi') $('#aWho').value = it.who;
   pay = it.pay || 'tk'; setPay(); $('#payBox').style.display = kd === 'note' ? 'none' : '';
